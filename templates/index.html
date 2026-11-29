@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Emotion Detection</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 24px; }
+    #preview { max-width: 100%; margin-top: 20px; }
+    button { padding: 10px 16px; border: 0; border-radius: 8px; background: #2563eb; color: white; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Emotion Detection</h1>
+    <p>Upload a face image to classify its expression.</p>
+    <form id="upload-form">
+      <input type="file" name="image" accept="image/*" required>
+      <button type="submit">Analyze</button>
+    </form>
+    <img id="preview" alt="Uploaded preview">
+    <pre id="result"></pre>
+  </div>
+  <script>
+    const form = document.querySelector('#upload-form');
+    const preview = document.querySelector('#preview');
+    const result = document.querySelector('#result');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventEvent();
+      const data = new FormData(form);
+      const file = form.elements.image.files[0];
+      preview.src = URL.createObjectURL(file);
+      const response = await fetch('/api/predict', { method: 'POST', body: data });
+      result.textContent = JSON.stringify(await response.json(), null, 2);
+    });
+  </script>
+</body>
+</html>
